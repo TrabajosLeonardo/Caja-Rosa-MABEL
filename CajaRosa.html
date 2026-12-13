@@ -5,6 +5,7 @@
 <title>Caja Rosa – Punto de venta y finanzas</title>
 <meta name="claude:search" content="Punto de venta y control de finanzas para un puesto de postres y bebidas: crepas, frappés, fresas con crema, mini hotcakes y waffles. Registra ventas de mostrador y de apps de comida con comisión, entradas y salidas de caja, cierre de turno y reportes de utilidad. Diseño rosa que funciona en celular y computadora.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e8508a"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#fff5f8;--sf:#fff;--tx:#3d1f2b;--mu:#8d6676;--pk:#e8508a;--pk2:#ff8fb5;--pl:#ffe0ec;--bd:#f6cfdd;--ok:#2e9e6b;--no:#d6384f;--wa:#c98a00;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#26121a;--sf:#341b26;--tx:#ffe9f1;--mu:#c79bad;--pk:#ff6fa3;--pk2:#c43d73;--pl:#4a2434;--bd:#5a2d40;--ok:#4cc98f;--no:#ff7b8d;--wa:#f0bb3c;color-scheme:dark}}
@@ -248,10 +249,12 @@ ${p.vars.map((v,i)=>`<div class="row" style="margin-top:6px"><input value="${esc
 <button class="btn d" onclick="ask('¿Restablecer la app a su estado inicial? Se borra TODO, incluidos precios.',()=>{try{localStorage.setItem(K+'-px',JSON.stringify({prods:S.prods,ch:S.ch,card:S.card}))}catch(e){}S=def();cart=[];editId=null;save();render();head()},'Restablecer todo')">Borrar TODO (también precios)</button>${hasPx()?'<button class="btn p" onclick="recPx()">↩ Recuperar mis precios anteriores</button>':''}</div></div>`}
 function copyBk(){const t=$('#bk').value;if(!t)return toast('Primero genera el respaldo');try{navigator.clipboard.writeText(t).then(()=>toast('Copiado ✓'),()=>{$('#bk').select();toast('Selecciona y copia el texto')})}catch(e){$('#bk').select();toast('Selecciona y copia el texto')}}
 function restore(){let o;try{o=JSON.parse($('#bk').value)}catch(e){}if(!o||!o.prods||!o.sales)return toast('Respaldo no válido');ask('¿Reemplazar los datos de este dispositivo con el respaldo?',()=>{S=o;bk='';cart=[];save();render();head();toast('Datos restaurados ✓')},'Restaurar')}
-function head(){$('#bn').textContent=S.biz;const d=shiftData();$('#sh').textContent='Turno abierto '+fd(S.shift.t)+' · caja '+money(d.exp)}
+function head(){$('#bn').textContent=S.biz;const d=shiftData();$('#sh').textContent='Turno abierto '+fd(S.shift.t)+' · caja '+money(d.exp)+(navigator.onLine?'':' · 📴 sin internet')}
 function render(){$('#nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${view==k?'on':''}" onclick="go('${k}')"><b>${i}</b>${n}</button>`).join('');
 $('#app').innerHTML={venta:vVenta,pedidos:vPed,caja:vCaja,reportes:vRep,ajustes:vAj}[view]();head()}
 $('#app').addEventListener('input',e=>{const a=e.target.getAttribute('onchange');if(a&&/^set[VPC]\(/.test(a))e.target.dispatchEvent(new Event('change'))});
+addEventListener('online',head);addEventListener('offline',head);
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 </script>
 </body>
